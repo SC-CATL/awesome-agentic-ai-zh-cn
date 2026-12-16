@@ -2,6 +2,47 @@
 
 维护用的工具脚本 + distribution build。
 
+> **📌 简体中文单语衍生版说明**
+>
+> 本仓库是上游 `WenyuChiou/awesome-agentic-ai-zh` 的简体中文单语衍生版：所有文档只有
+> `*.md` 一份正文，不再有 `*.en.md` / `*.zh-Hans.md` 镜像。
+>
+> **已改写为单语检查的脚本**（均已接入本仓库 CI）：
+>
+> | 脚本 | 单语版本的行为 | 单元测试 |
+> |---|---|---|
+> | `check-mirror-parity.py` | 扫描全部 Markdown，发现任何 `*.en.md` / `*.zh-Hans.md` 镜像文件即失败（单语结构守卫） | `test_mirror_parity.py` |
+> | `check-locale-links.py` | 扫描全部 Markdown（跳过代码块、行内代码与外部 URL），发现 `*.en.md` / `*.zh-Hans.md` 链接或语言切换器即失败；`--apply` 可就地改回 `*.md` 并移除切换器 | `test_locale_links.py` |
+> | `check-hans-chars.py` | 用 OpenCC `t2s` 检查**全部** `*.md` 正文是否残留繁体字（豁免 `resources/style-guide.md` 的繁简对照表行、代码块/行内代码、链接目标与徽章行） | `test_hans_chars.py` |
+>
+> `check-2026-freshness.py` 也已适配：freshness marker 只检查正本 `*.md`（不再查找镜像文件）。
+>
+> **与语言无关、可直接使用的检查**：`check-anchors.py`、`check-duplicate-repos.py`、
+> `check-workflow-security.py`、`check-links.py`、`check-repository-freshness.py`。
+> `check-image-delivery.py` 的渲染站点期望计数已按单语站点调整为 `28 / 27 / 1`（图示总数 / lazy / eager）。
+>
+> **本仓库 CI 实际运行的命令**（见 `.github/workflows/lint.yml`、`pr-gate.yml`、`release.yml`）：
+>
+> ```bash
+> python scripts/check-mirror-parity.py
+> python scripts/check-locale-links.py
+> python scripts/check-hans-chars.py --require-opencc
+> python scripts/check-anchors.py --strict
+> python scripts/check-duplicate-repos.py --quiet
+> python scripts/check-workflow-security.py
+> python scripts/check-image-delivery.py
+> python -m pytest -q scripts/test_mirror_parity.py scripts/test_hans_chars.py scripts/test_locale_links.py
+> python scripts/build-docs-tree.py && python -m mkdocs build
+> python scripts/check-image-delivery.py --site _build/site
+> ```
+>
+> **CI 工作流适配摘要**：`lint.yml` 重写为单语检查；`pr-gate.yml` 保留结构但内容关卡改为单语关卡 + 单语守卫单测 + 单语站点构建；`release.yml` 从三语自动发布改为「Release（简体中文单语验证）」；`docs.yml` 只发布简体中文 MkDocs 站点（移除 `check-rendered-site.py` 与 mdBook 步骤）；`stage-template-check.yml` 已删除；`content-health.yml` 与 `anchor-validator.yml` 保持可用。完整修改记录见 [`NOTICE.md`](../NOTICE.md)。
+>
+> **以下为上游 `scripts/README.md` 原文（已转简体）**：其中仍按三语描述的段落（`check-reader-ux.py`、
+> `test_stage075_content.py` 的“三语”断言、`build-pdf.sh` 三语 PDF、原「Trilingual Release」流程、
+> `build-mdbook.sh` 的繁体目录等）仅记录上游做法，**不适用于本单语仓库，也未接入本仓库 CI**；
+> 其余脚本清单与用法可作参考。
+
 ## `check-links.py` — 检查连结是否失效
 
 扫描所有 markdown 文件中的 URL，回报 4xx / 5xx / timeout。
@@ -135,9 +176,11 @@ python scripts/release_manifest.py validate-pdfs \
 
 [`release/notes.yml`](../release/notes.yml) 也只写一次。`release_manifest.py render-notes` 会用相同 change ID、顺序和共用连结产生三个语言段落。
 
-## 正式 Release
+## 上游正式 Release 流程（已不适用于本仓库）
 
-[`Trilingual Release`](../.github/workflows/release.yml) 只接受手动启动：
+> 本仓库的 `.github/workflows/release.yml` 已改写为「Release（简体中文单语验证）」：只跑单语关卡、单语守卫单测、构建 MkDocs 站点并上传站点产物，不再执行下面的三语自动发布流水线。以下步骤仅记录上游做法。
+
+上游 `Trilingual Release` 只接受手动启动：
 
 1. 用 GitHub API UTC 日期验证 calendar tag，锁定当下 `main` SHA。
 2. 跑完整内容、连结、repository、freshness、图片、三语网站与 tests。
@@ -149,23 +192,22 @@ python scripts/release_manifest.py validate-pdfs \
 
 同一天第二次发布使用 `vYYYY.MM.DD-2`。Workflow 不由 push 或 PR 自动发布，也不会略过人工 Environment 关卡。
 
-## `build-mdbook.sh` — 建可浏览的网站版
+## `build-mdbook.sh` — 上游 mdBook 书本版（本仓库 CI 未使用）
+
+> 本仓库的 `docs.yml` 只构建与部署简体中文 MkDocs 站点，不再构建 mdBook（`/book/`）；`build-mdbook.sh` 的目录文案仍为繁体中文，原样保留供参考。
 
 ```bash
 bash scripts/build-mdbook.sh           # 建到 book/dist/
-bash scripts/build-mdbook.sh --serve   # 建好後本機開 server (port 3000)
+bash scripts/build-mdbook.sh --serve   # 建好后本机开 server (port 3000)
 ```
 
 依赖：
 
 - Python 3.10 以上，可用 `python` 或 `python3`。
-- mdBook 0.4.52，与 Pages 工作流程相同。使用 Rust 安装时执行 `cargo install mdbook --version 0.4.52 --locked`。
+- mdBook 0.4.52。使用 Rust 安装时执行 `cargo install mdbook --version 0.4.52 --locked`。
 
-**自动部署**：
-推 main branch 时，[`.github/workflows/docs.yml`](../.github/workflows/docs.yml) 会自动 build mkdocs 站（`/` 首页）+ mdBook（`/book/`）并 deploy 到 GitHub Pages。单一 workflow 拥有 Pages（两个 workflow 各自 deploy 会互抢同一个 root，故已合并、删除旧的 `deploy-book.yml`）。
-要启用，去 Settings → Pages → Source: GitHub Actions。
+## 网站与 Release 流程（本仓库实际情况）
 
-## 网站与 Release 流程
-
-1. 推 main → `docs.yml` 自动 build mkdocs（`/` 首页）+ mdBook（`/book/`）并 deploy 到 `https://wenyuchiou.github.io/awesome-agentic-ai-zh/`
-2. Release：手动启动 `release.yml`，先检查 candidate 的三语说明与报告，再通过 `release` Environment 发布三语 Release Notes；附件清单必须为空。
+1. 推 main → `docs.yml` 只构建简体中文 MkDocs 站点并部署到 GitHub Pages（`site_url` 在 `mkdocs.yml` 顶部，发布前把 `YOUR-USERNAME` 换成你的 GitHub 用户名）。
+2. 内容检查 → `lint.yml`（PR 与 main push）与 `pr-gate.yml`（PR 必需检查）运行单语守卫与文档构建；`anchor-validator.yml` 校验站内锚点；`content-health.yml` 定期扫描外部链接与仓库新鲜度。
+3. Release → 手动触发 `release.yml` 或推送 `v*` 标签：运行单语关卡、单语守卫单测、构建站点并上传产物；确认后再在 GitHub 手动创建 Release。

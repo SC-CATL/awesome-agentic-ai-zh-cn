@@ -1,47 +1,31 @@
 #!/usr/bin/env python3
-"""check-hans-chars.py — catch Traditional characters that survived into zh-Hans mirrors.
+"""check-hans-chars.py — 检查简体中文文档中残留的繁体字。
 
-`scripts/zh-hans-localize.py` deliberately checks only two things: Taiwan VOCABULARY
-(檔案 -> 文件) and quote style (「」 -> ""). Character-level 繁 -> 簡 is assumed to have
-already happened upstream, when the mirror was produced with opencc.
+原上游项目用本脚本检查 ``*.zh-Hans.md`` 镜像里是否残留繁体字；本仓库是
+简体中文单语衍生版，**所有** ``*.md`` 都是简体中文正文，因此检查范围改为
+仓库内全部 Markdown 文件。
 
-That assumption leaves a permanent hole: a Traditional character that was never converted
-in the first place is invisible to every gate in this repo, forever. In 2026-08 that hole
-was holding 13 real residues — `動手練習` sitting in the middle of a Simplified sentence in
-README.zh-Hans.md, `邏輯`/`區別`/`選定` in three stage files, `等正規 MCP` in the catalog,
-`用語說明` in RESOURCES — plus a corrupted `对, 应的`. A hand-written list of "Traditional
-glyphs to look for" was tried first and was worse than useless: it missed 檔/個/體/專/點
-while flagging 叫 (identical in both scripts).
+判定方法不变（不靠人工维护的字表）：
 
-So the check asserts the actual invariant instead of approximating it:
+    用 opencc ``t2s`` 转换一个文件，如果转换改变了某个汉字，说明那个字是繁体。
 
-    converting a zh-Hans file with opencc t2s must be a no-op
+为什么用 ``t2s`` 而不是 ``tw2s``：``tw2s`` 会把「么」映射成「幺」，
+把本来正确的简体「什么」改成「什幺」并产生大量误报；``t2s`` 不会。
 
-If conversion changes a character, that character was Traditional. No curated list, no
-guessing, no drift.
+以下片段刻意排除（每一条都是仓库中真实存在的合法构造）：
+  - 围栏代码块与行内 `code` —— 可能合法地展示繁体示例或旧资料
+  - Markdown 链接目标 ``](...)`` —— 锚点若必须保持繁体拼写，不能误报
+  - shields.io 徽章行
+  - 字面名称「繁體中文」（上游语言名，若在译文中被引用）
+  - ``resources/style-guide.md`` 的表格行 —— 繁→简对照表的左列刻意保留繁体
 
-Why `t2s` and not `tw2s`: `tw2s` maps the Taiwan variant 么 -> 幺, so running it over
-already-correct Simplified text mangles 什么 -> 什幺 and reports ~880 false positives.
-`t2s` leaves 什么 alone and still converts 動手練習 -> 动手练习.
-
-Exclusions (all deliberate, each one a real construct in this repo):
-  - fenced code blocks and inline `code` — may legitimately show zh-TW sample text
-  - markdown link TARGETS `](...)` — an anchor pointing at a zh-TW heading must keep that
-    heading's Traditional spelling or the link breaks
-  - the literal 繁體中文 — the proper name of the other locale, in switcher rows (68x)
-  - shields.io badge lines — the badge block is byte-identical across all three READMEs by
-    design; localizing it in only one would create the very drift this gate exists to stop
-  - resources/style-guide.zh-Hans.md — its conversion table's left column is Traditional
-    on purpose ("write 项目, not 專案")
-
-Usage:
-    python scripts/check-hans-chars.py            # report, exit 1 on residue
-    python scripts/check-hans-chars.py --quiet     # summary only
-    python scripts/check-hans-chars.py --require-opencc   # fail if opencc is missing (CI)
+用法：
+    python scripts/check-hans-chars.py                 # 报告，发现残留时 exit 1
+    python scripts/check-hans-chars.py --quiet         # 只输出摘要
+    python scripts/check-hans-chars.py --require-opencc  # 缺 opencc 时失败（CI 用）
 """
 
 import argparse
-import glob
 import re
 import sys
 from pathlib import Path
@@ -56,37 +40,45 @@ LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
 BADGE_MARKER = "img.shields.io/badge"
 LOCALE_PROPER_NAME = "繁體中文"
 TABLE_ROW_RE = re.compile(r"^\s*\|")
-# Files with intentionally-Traditional content, scoped to the construct that needs
-# it rather than the whole file. style-guide.zh-Hans.md documents the conversion
-# rules, so its table's LEFT column is Traditional on purpose ("write 项目, not
-# 專案") — but only the table rows. Exempting the entire file would mean prose
-# added anywhere else in it is invisible to this gate forever, which is the exact
-# class of blind spot this script exists to remove.
-EXEMPT_FILES = {"resources/style-guide.zh-Hans.md": TABLE_ROW_RE}
-SKIP_DIR_PARTS = {".git", ".claude", "_build", "_site", "node_modules", "book", ".ai"}
+
+# 单个文件内的局部豁免：只跳过匹配的行，不豁免整份文件。
+EXEMPT_FILES = {
+    "resources/style-guide.md": TABLE_ROW_RE,
+}
+SKIP_DIR_PARTS = {
+    ".git",
+    ".claude",
+    "_build",
+    "_site",
+    "node_modules",
+    "book",
+    ".ai",
+    ".pytest_cache",
+    "__pycache__",
+}
+
+
+def iter_markdown(root: Path):
+    for path in sorted(root.rglob("*.md")):
+        if any(part in SKIP_DIR_PARTS for part in path.relative_to(root).parts):
+            continue
+        yield path
 
 
 def scrub(line: str) -> str:
-    """Strip the spans where Traditional characters are legitimate."""
+    """去掉允许出现繁体字的片段（行内代码、链接目标、语言专名）。"""
     line = LINK_TARGET_RE.sub("]()", line)
     line = INLINE_CODE_RE.sub("", line)
     return line.replace(LOCALE_PROPER_NAME, "")
 
 
-def residue_in_file(fp: Path, convert, exempt_line=None) -> list:
-    """Return [(lineno, offending_chars, line)] for one file.
-
-    exempt_line: optional compiled regex; matching lines are skipped. Used to
-    scope a per-file exemption to one construct instead of the whole file.
-    """
+def residue_in_text(text: str, convert, exempt_line=None) -> list:
+    """返回 [(行号, 繁体字集合, 行文本)]；*text* 为整份文件内容。"""
     out = []
-    # Fenced code is blanked by the shared parser (md_fences) rather than by a
-    # local toggle. The local toggle got the rules wrong — see #95/#97 — and for
-    # THIS gate the consequence is a false positive that blocks CI: a nested
-    # ```python whose body holds a Traditional-character comment gets scanned as
-    # prose and reported as residue. Blanking keeps line numbers intact.
-    text = strip_code_blocks(fp.read_text(encoding="utf-8"), source=str(fp))
-    for i, line in enumerate(text.split("\n"), 1):
+    # 围栏代码块用共享解析器整段清空（保留行号），避免把代码注释里的繁体字
+    # 误判成正文残留。
+    stripped_text = strip_code_blocks(text)
+    for i, line in enumerate(stripped_text.split("\n"), 1):
         if BADGE_MARKER in line:
             continue
         if exempt_line is not None and exempt_line.match(line):
@@ -95,11 +87,26 @@ def residue_in_file(fp: Path, convert, exempt_line=None) -> list:
         converted = convert(stripped)
         if converted == stripped:
             continue
-        # Same length is guaranteed for t2s char mapping, but do not rely on it.
         bad = "".join(sorted({a for a, b in zip(stripped, converted) if a != b}))
         if bad:
             out.append((i, bad, line.strip()))
     return out
+
+
+def residue_in_file(fp: Path, convert, exempt_line=None) -> list:
+    return residue_in_text(fp.read_text(encoding="utf-8"), convert, exempt_line)
+
+
+def scan(root: Path, convert) -> tuple[int, list]:
+    """返回 (检查文件数, [(相对路径, 行号, 繁体字, 文本)])。"""
+    problems = []
+    checked = 0
+    for fp in iter_markdown(root):
+        rel = fp.relative_to(root).as_posix()
+        checked += 1
+        for lineno, bad, text in residue_in_file(fp, convert, EXEMPT_FILES.get(rel)):
+            problems.append((rel, lineno, bad, text))
+    return checked, problems
 
 
 def main() -> int:
@@ -120,7 +127,7 @@ def main() -> int:
         import opencc
     except ImportError:
         msg = (
-            "opencc not installed — cannot verify character-level 繁→簡.\n"
+            "opencc 未安装，无法做字符级繁→简检查。\n"
             "  install: pip install opencc-python-reimplemented"
         )
         if args.require_opencc:
@@ -130,32 +137,20 @@ def main() -> int:
         return 0
 
     convert = opencc.OpenCC("t2s").convert
-
-    problems = []
-    checked = 0
-    for name in sorted(glob.glob("**/*.zh-Hans.md", recursive=True, root_dir=REPO_ROOT)):
-        rel = Path(name).as_posix()
-        if any(p in SKIP_DIR_PARTS for p in Path(name).parts):  # abs-parts-ok: glob(root_dir=REPO_ROOT) yields relative names
-            continue
-        checked += 1
-        for lineno, bad, text in residue_in_file(
-            REPO_ROOT / name, convert, EXEMPT_FILES.get(rel)
-        ):
-            problems.append((rel, lineno, bad, text))
+    checked, problems = scan(REPO_ROOT, convert)
 
     if not args.quiet:
-        print(f"checked {checked} zh-Hans file(s) for Traditional-character residue")
+        print(f"检查了 {checked} 个简体中文 Markdown 文件是否有繁体字残留")
 
     if problems:
         for rel, lineno, bad, text in problems:
-            print(f"❌ {rel}:{lineno}: Traditional character(s) [{bad}] → {convert(bad)}")
+            print(f"❌ {rel}:{lineno}: 繁体字 [{bad}] → {convert(bad)}")
             print(f"     {text[:120]}")
-        print(f"\nFound {len(problems)} line(s) with Traditional residue.")
-        print("These are characters that were never converted when the mirror was made;")
-        print("zh-hans-localize.py checks vocabulary and quotes only and cannot see them.")
+        print(f"\n发现 {len(problems)} 行含繁体字残留。")
+        print("请把这些字改为简体（若为刻意保留的引用/对照表，请更新脚本中的局部豁免）。")
         return 1
 
-    print("\n✓ No Traditional-character residue in zh-Hans mirrors.")
+    print("\n✓ 简体中文文档中没有发现繁体字残留。")
     return 0
 
 

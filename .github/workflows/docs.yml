@@ -1,20 +1,17 @@
-name: Site (mkdocs + mdBook) → GitHub Pages
+name: Site（简体中文 MkDocs）→ GitHub Pages
 
 permissions: {}
 
-# SINGLE owner of the GitHub Pages deployment. GitHub Pages has exactly
-# one root per repo, so the mkdocs site (root /) and the mdBook (/book/)
-# MUST be built and published by ONE workflow — two workflows both
-# calling actions/deploy-pages race and clobber each other (that is
-# exactly what happened when the old deploy-book.yml coexisted with
-# this one; deploy-book.yml has been removed).
+# 简体中文单语衍生版：只发布单语 mkdocs-material 站点（mounted at site_url 路径）。
+# 上游的 Trilingual 站点（/en/、/zh-Hans/）与 mdBook（/book/，繁体中文版）不再构建：
+#   - 原文三语镜像与 mdBook 构建脚本 scripts/build-mdbook.sh 的目录文案仍为繁体中文，
+#     未纳入本仓库的 CI；
+#   - 页面语言元数据（lang="zh-Hans"、zh-Hans + x-default alternate）由
+#     scripts/mkdocs_hooks.py 在构建时生成，因此不再运行上游的 check-rendered-site.py
+#     （它按三语页面校验 hreflang 与语言路由）。
 #
-# Layout published:
-#   /                         → mkdocs-material trilingual site (canonical homepage)
-#   /en/  /zh-Hans/           → mkdocs locale builds (mkdocs-static-i18n)
-#   /book/                    → mdBook (zh-TW long-form "book" packaging)
-#
-# Pages source must be "GitHub Actions" (Settings → Pages → Source).
+# 发布到 GitHub Pages 前：在 Settings → Pages → Source 选择 "GitHub Actions"，
+# 并把 mkdocs.yml 顶部的 YOUR-USERNAME 替换为你的 GitHub 用户名。
 
 on:
   push:
@@ -31,11 +28,7 @@ on:
       - 'mkdocs.yml'
       - 'requirements-docs.txt'
       - 'scripts/build-docs-tree.py'
-      - 'scripts/build-mdbook.sh'
-      - 'scripts/build-mdbook-links.py'
       - 'scripts/mkdocs_hooks.py'
-      - 'book.toml'
-      - 'book/intro.md'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -45,7 +38,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build mkdocs (root) + mdBook (/book/)
+    name: Build Simplified-Chinese MkDocs site
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -68,29 +61,6 @@ jobs:
 
       - name: Verify rendered image delivery
         run: python scripts/check-image-delivery.py --site _build/site
-
-      - name: Verify rendered links, locale metadata, and public search
-        run: python scripts/check-rendered-site.py --site _build/site
-
-      - name: Install mdBook
-        run: |
-          MDBOOK_VERSION="0.4.52"
-          curl -sSL "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar -xz
-          chmod +x mdbook
-          echo "$PWD" >> "$GITHUB_PATH"
-
-      - name: Build mdBook under /book/
-        run: bash scripts/build-mdbook.sh
-
-      - name: Merge mdBook into the mkdocs site under /book/
-        run: |
-          set -euo pipefail
-          test -f _build/site/index.html   # mkdocs root must exist
-          test -f book/dist/index.html     # mdBook must have built
-          mkdir -p _build/site/book
-          cp -r book/dist/. _build/site/book/
-          test -f _build/site/book/index.html
-          echo "merged: $(find _build/site/book -type f | wc -l) mdBook files under /book/"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

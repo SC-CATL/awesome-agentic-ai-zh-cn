@@ -210,14 +210,14 @@ def should_skip(path: Path, repo_root: Path, cfg: dict) -> bool:
 
 
 def _freshness_mirror_paths(canonical: Path) -> list[Path]:
-    """Return canonical + English + Simplified-Chinese paths for one page."""
+    """Return the pages covered by one freshness marker.
+
+    简体中文单语衍生版：每个主题只有一份 ``*.md`` 正文，不再生成
+    ``.en.md`` / ``.zh-Hans.md`` 镜像，因此这里只返回正本自身。
+    """
     if canonical.suffix != '.md':
         raise ValueError(f'freshness canonical must be a .md file: {canonical}')
-    return [
-        canonical,
-        canonical.with_name(canonical.stem + '.en.md'),
-        canonical.with_name(canonical.stem + '.zh-Hans.md'),
-    ]
+    return [canonical]
 
 
 def _parse_freshness_marker(path: Path) -> tuple[str, date, tuple[str, ...], int]:

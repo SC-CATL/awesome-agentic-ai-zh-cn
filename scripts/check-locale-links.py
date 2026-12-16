@@ -1,35 +1,26 @@
 #!/usr/bin/env python3
-"""check-locale-links.py — keep mirror pages linking to their OWN locale.
+"""check-locale-links.py — 单语仓库守卫：禁止残留跨语言后缀链接与语言切换器。
 
-An `.en.md` / `.zh-Hans.md` page that links to a bare `foo.md` sends its reader
-to the zh-TW canonical, even when `foo.en.md` / `foo.zh-Hans.md` exists right
-next to it. That silently drops non-Traditional readers onto a page they may not
-read. Nothing else in CI catches this: check-anchors only validates that targets
-resolve, and sync-language-switchers only manages the switcher row.
+原上游项目用本脚本把 ``.en.md`` / ``.zh-Hans.md`` 镜像里的链接改指向同语系
+镜像；本仓库是**简体中文单语衍生版**：所有页面都是 ``*.md``，没有其它语言镜像，
+文档里也不应再出现指向 ``*.en.md`` / ``*.zh-Hans.md`` 的链接或三语切换器。
 
-Usage:
-    python scripts/check-locale-links.py            # report (exit 1 if any found)
-    python scripts/check-locale-links.py --apply    # rewrite them in place
-    python scripts/check-locale-links.py --quiet     # only the summary line
+本脚本检查仓库内全部 Markdown 文件（跳过构建目录、代码块与行内代码）：
 
-Rule (deliberately conservative — a link is only rewritten when ALL hold):
-  1. the file is a mirror (`*.en.md` or `*.zh-Hans.md`),
-  2. the link target is a relative `.md` path with no locale suffix,
-  3. the same-locale sibling of that target EXISTS on disk,
-  4. the line is not the language-switcher row (which links across locales on
-     purpose), and the link is not inside a fenced code block,
-  5. if the link carries an `#anchor`, that anchor must ALSO exist in the
-     sibling. Headings are translated, so a zh-TW anchor does not survive a
-     retarget to `.en.md` — rewriting those produced 5 dead links in the first
-     run of this sweep. When the anchor does not resolve, the canonical link is
-     the only correct one and is left alone.
-Anything failing a condition is left alone — cross-locale links can be
-deliberate, and a target whose sibling does not exist must keep pointing at the
-canonical.
+  1. Markdown 链接 / HTML href / src 指向 ``*.en.md`` 或 ``*.zh-Hans.md``；
+  2. 形如 ``繁體中文 | 简体中文 | English`` 的语言切换行（含链接或强调整行）。
+
+发现时 exit 1；传入 ``--apply`` 可就地修复：
+  - 链接目标 ``*.zh-Hans.md`` / ``*.en.md`` → ``*.md``；
+  - 删除语言切换行。
+
+用法：
+    python scripts/check-locale-links.py            # 报告（发现问题 exit 1）
+    python scripts/check-locale-links.py --apply    # 就地修复
+    python scripts/check-locale-links.py --quiet     # 只输出摘要
 """
 
 import argparse
-import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -38,98 +29,148 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from md_fences import strip_code_blocks  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-EXCLUDE_DIRS = {".git", ".github", ".claude", ".ai", "_build", "node_modules", "book", ".venv"}
-LOCALES = [(".en.md", "*.en.md"), (".zh-Hans.md", "*.zh-Hans.md")]
+SKIP_DIR_PARTS = {
+    ".git",
+    ".claude",
+    ".ai",
+    "_build",
+    "_site",
+    "node_modules",
+    "book",
+    "archives",
+    ".pytest_cache",
+    "__pycache__",
+}
 
-# [display](target[#anchor]) — relative .md targets only (no scheme, no protocol)
-LINK_RE = re.compile(r"\[(`?)([^\]\n]*?)\1\]\((?!https?:|mailto:)([^)\s#]+?\.md)((?:#[^)\s]*)?)\)")
-# Lines that deliberately offer BOTH locales, so a bare `.md` target on them is
-# correct and must not be retargeted:
-#   - the language-switcher row at the top of every mirror page, and
-#   - inline dual citations like "see FILE (zh) or FILE (en)". CONTRIBUTING.en.md
-#     uses that form; an early version of this script "fixed" the (zh) link to
-#     point at the English file, so both links landed on the same page and the
-#     zh-TW style guide became unreachable from that bullet.
-SWITCHER_RE = re.compile(
-    r"繁體中文|简体中文|\[English\]|\*\*English\*\*"
-    r"|[(（]\s*zh(-Hans|-TW)?\s*[)）].*[(（]\s*en\s*[)）]"
+# Markdown 链接目标或 HTML href/src 里的多语言后缀
+LINK_TARGET_LOCALE_RE = re.compile(
+    r"(?P<prefix>\]\(|href=(\"|')|src=(\"|'))(?P<path>[^)\]\"'\s]+?)(?P<suffix>\.(?:en|zh-Hans)\.md)",
 )
-HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*$")
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 
-# Reuse the repo's canonical slugger instead of re-implementing it. A second
-# copy WILL drift: an early version here collapsed consecutive whitespace and
-# stripped edge hyphens, so `## 5.7 — Title` slugged to `57-title` while
-# check-anchors.py (correctly, per github-slugger) produces `57--title`. That
-# made rule 5 silently under-detect exactly the anchored links it exists for.
-_CA_SPEC = importlib.util.spec_from_file_location(
-    "check_anchors", Path(__file__).with_name("check-anchors.py")
+TOKEN = r"(?:\[[^\]]+\]\([^)]*\)|\*\*[^*\n]+\*\*|<a\b[^>]*>[^<]*</a>|<strong>[^<]*</strong>|🌐)"
+SWITCHER_LINE_RE = re.compile(
+    rf"^[ \t]*(?:>[ \t]*)?(?:🌐[ \t]*)?{TOKEN}(?:[ \t]*\|[ \t]*{TOKEN})*[ \t]*$"
 )
-_check_anchors = importlib.util.module_from_spec(_CA_SPEC)
-_CA_SPEC.loader.exec_module(_check_anchors)
-slugify = _check_anchors.slugify
+DIV_OPEN_RE = re.compile(r'<div align="right">')
+DIV_CLOSE_RE = re.compile(r"</div>")
 
 
-def anchors_of(fp: Path) -> set[str]:
-    """All heading anchors in a markdown file, ignoring fenced code."""
-    found = set()
-    for line in strip_code_blocks(
-        fp.read_text(encoding="utf-8"), source=str(fp)
-    ).split("\n"):
-        m = HEADING_RE.match(line)
-        if m:
-            found.add(slugify(m.group(1)))
-    return found
-
-
-def iter_mirror_files(root: Path):
-    for suffix, glob in LOCALES:
-        for fp in sorted(root.rglob(glob)):
-            # Match on the path RELATIVE to the repo root. Testing fp.parts
-            # instead matches directory names anywhere in the absolute path, so
-            # a checkout living under e.g. `.claude/worktrees/<name>/` excludes
-            # every file in the repo and this gate reports a silent all-clear —
-            # green locally for the wrong reason, while CI (whose runner path has
-            # no excluded component) is the only place it actually runs.
-            if any(part in EXCLUDE_DIRS for part in fp.relative_to(root).parts):
-                continue
-            yield suffix, fp
-
-
-def scan_file(suffix: str, fp: Path):
-    """Yield (line_no, whole_link, target, fixed_target) for each fixable link."""
-    # Fenced code blanked by the shared parser (md_fences), not a local toggle —
-    # see #95/#97. This gate REWRITES link targets, so a false positive creates a
-    # dead link; a sample link inside a ```markdown template must stay untouched.
-    lines = strip_code_blocks(
-        fp.read_text(encoding="utf-8"), source=str(fp)
-    ).split("\n")
-    for i, line in enumerate(lines, start=1):
-        if SWITCHER_RE.search(line):
+def iter_markdown(root: Path):
+    for path in sorted(root.rglob("*.md")):
+        if any(part in SKIP_DIR_PARTS for part in path.relative_to(root).parts):
             continue
-        for m in LINK_RE.finditer(line):
-            target, anchor = m.group(3), m.group(4)
-            if target.endswith(".en.md") or target.endswith(".zh-Hans.md"):
+        yield path
+
+
+def _looks_like_switcher(line: str) -> bool:
+    if ".md" not in line and "<a " not in line:
+        return False
+    langs = sum(
+        bool(re.search(p, line))
+        for p in ("繁體中文|繁体中文|繁體", "简体中文|简体", r"English|\bEN\b")
+    )
+    return langs >= 2
+
+
+def find_issues_in_text(text: str) -> list[dict]:
+    """Return locale-link / switcher issues found in Markdown *text*.
+
+    Each issue is ``{"lineno": int, "kind": "link"|"switcher"|"switcher_block",
+    "detail": str}``. Fenced code blocks are ignored (via md_fences, which keeps
+    line numbers stable); inline code spans are ignored for link/switcher scans.
+    """
+    issues = []
+    lines = strip_code_blocks(text).split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = INLINE_CODE_RE.sub("", line)
+
+        # 1) language switcher HTML block: <div align="right"> ... </div>
+        if DIV_OPEN_RE.search(stripped):
+            block = [line]
+            j = i
+            while not DIV_CLOSE_RE.search(lines[j]) and j + 1 < len(lines):
+                j += 1
+                block.append(lines[j])
+            joined = INLINE_CODE_RE.sub("", "\n".join(block))
+            if _looks_like_switcher(joined):
+                issues.append({"lineno": i + 1, "kind": "switcher_block", "detail": joined.strip()[:160]})
+                i = j + 1
                 continue
-            sibling_rel = target[: -len(".md")] + suffix
-            sibling = fp.parent / sibling_rel
-            if not sibling.exists():
-                continue  # no same-locale sibling — canonical link is correct
-            if anchor:
-                # Headings are translated: a zh-TW anchor will not exist in the
-                # .en.md sibling. Retargeting those creates dead links.
-                if anchor.lstrip("#") not in anchors_of(sibling):
-                    continue
-            yield i, m.group(0), target, sibling_rel
+
+        # 2) single-line switcher row (markdown or single HTML line)
+        if SWITCHER_LINE_RE.match(stripped) and _looks_like_switcher(stripped):
+            issues.append({"lineno": i + 1, "kind": "switcher", "detail": stripped.strip()[:160]})
+            i += 1
+            continue
+
+        # 3) locale-suffixed links（外部 URL 里的同名后缀不算，如 https://example.com/a.en.md）
+        for m in LINK_TARGET_LOCALE_RE.finditer(stripped):
+            target = m.group("path")
+            if target.startswith(("http://", "https://", "mailto:", "tel:", "//")):
+                continue
+            issues.append({
+                "lineno": i + 1,
+                "kind": "link",
+                "detail": f"{target}{m.group('suffix')}",
+            })
+        i += 1
+    return issues
+
+
+def apply_fixes(text: str) -> str:
+    """Rewrite locale-suffixed link targets and drop switcher lines/blocks."""
+    out_lines = []
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = INLINE_CODE_RE.sub("", line)
+        if DIV_OPEN_RE.search(stripped):
+            j = i
+            while not DIV_CLOSE_RE.search(lines[j]) and j + 1 < len(lines):
+                j += 1
+            joined = INLINE_CODE_RE.sub("", "\n".join(lines[i : j + 1]))
+            if _looks_like_switcher(joined):
+                i = j + 1
+                # 去掉切换块后紧跟的一个空行（如果原块后面已有空行则保留一个）
+                if i < len(lines) and lines[i].strip() == "":
+                    i += 1
+                continue
+        if SWITCHER_LINE_RE.match(stripped) and _looks_like_switcher(stripped):
+            i += 1
+            continue
+        # 仅替换链接目标中的语言后缀，保留行内代码里的示例文字与外部 URL
+        def _fix(m: re.Match) -> str:
+            target = m.group("path")
+            if target.startswith(("http://", "https://", "mailto:", "tel:", "//")):
+                return m.group(0)
+            return f"{m.group('prefix')}{target}.md"
+
+        parts = re.split(r"(`[^`\n]*`)", line)
+        for k in range(0, len(parts), 2):  # 非行内代码段
+            parts[k] = LINK_TARGET_LOCALE_RE.sub(_fix, parts[k])
+        out_lines.append("".join(parts))
+        i += 1
+    return "\n".join(out_lines)
+
+
+def scan(root: Path = REPO_ROOT) -> list[tuple[str, dict]]:
+    found = []
+    for fp in iter_markdown(root):
+        rel = fp.relative_to(root).as_posix()
+        for issue in find_issues_in_text(fp.read_text(encoding="utf-8")):
+            found.append((rel, issue))
+    return found
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--apply", action="store_true", help="rewrite links in place")
-    ap.add_argument("--quiet", action="store_true", help="summary line only")
+    ap.add_argument("--apply", action="store_true", help="就地修复链接与切换器")
+    ap.add_argument("--quiet", action="store_true", help="只输出摘要")
     args = ap.parse_args()
-
-    # Report contains ✓ and CJK paths; make stdout UTF-8 so a Windows console
-    # (cp950/cp1252) can print it. CI on ubuntu-latest is already UTF-8.
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
@@ -137,34 +178,33 @@ def main() -> int:
 
     total = 0
     files_touched = 0
-    for suffix, fp in iter_mirror_files(REPO_ROOT):
-        hits = list(scan_file(suffix, fp))
-        if not hits:
-            continue
-        total += len(hits)
-        files_touched += 1
+    for fp in iter_markdown(REPO_ROOT):
         rel = fp.relative_to(REPO_ROOT).as_posix()
+        text = fp.read_text(encoding="utf-8")
+        issues = find_issues_in_text(text)
+        if not issues:
+            continue
+        total += len(issues)
+        files_touched += 1
         if not args.quiet:
-            print(f"--- {rel} ({len(hits)})")
-            for line_no, whole, target, fixed in hits[:3]:
-                print(f"    {line_no}: {target}  ->  {fixed}")
-            if len(hits) > 3:
-                print(f"    ... +{len(hits) - 3} more")
+            print(f"--- {rel} ({len(issues)})")
+            for issue in issues[:4]:
+                print(f"    行 {issue['lineno']}: [{issue['kind']}] {issue['detail']}")
+            if len(issues) > 4:
+                print(f"    ... +{len(issues) - 4} more")
         if args.apply:
-            text = fp.read_text(encoding="utf-8")
-            for _, whole, target, fixed in hits:
-                # Replace only this exact link, preserving display text + anchor.
-                text = text.replace(whole, whole.replace(f"]({target}", f"]({fixed}"), 1)
-            fp.write_text(text, encoding="utf-8")
+            new_text = apply_fixes(text)
+            if new_text != text:
+                fp.write_text(new_text, encoding="utf-8")
 
-    verb = "Rewrote" if args.apply else "Found"
-    print(f"\n{verb} {total} cross-locale link(s) in {files_touched} mirror file(s).")
+    verb = "已修复" if args.apply else "发现"
+    print(f"\n{verb} {total} 处多语言残留（{files_touched} 个文件）。")
     if total and not args.apply:
-        print("Mirror pages should link to their own locale when a sibling exists.")
-        print("Fix with: python scripts/check-locale-links.py --apply")
+        print("本仓库是简体中文单语衍生版：请把 *.en.md / *.zh-Hans.md 链接改指向 *.md，并移除语言切换器。")
+        print("修复命令：python scripts/check-locale-links.py --apply")
         return 1
     if not total:
-        print("✓ All mirror links point at their own locale.")
+        print("✓ 没有发现多语言后缀链接或语言切换器。")
     return 0
 
 

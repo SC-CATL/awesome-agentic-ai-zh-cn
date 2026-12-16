@@ -75,7 +75,7 @@ Stage 00 已经说明学习者无需阅读全部 18 个资源。因此这些可�
 
 仅替换以下三条：
 
-1. `runoob.com Python 教學` → [Python 3.14.7 繁體中文教學](https://docs.python.org/zh-tw/3/tutorial/)。官方页面是当前的，并且明确说明它期望读者具备基础编程知识；请将其描述为完成初步练习后的官方参考，而非零基础课程。
+1. `runoob.com Python 教學` → [Python 3.14.7 官方繁体中文教程](https://docs.python.org/zh-tw/3/tutorial/)。官方页面是当前的，并且明确说明它期望读者具备基础编程知识；请将其描述为完成初步练习后的官方参考，而非零基础课程。
 2. `Oh Shit, Git!?!` → [Pro Git — Undoing Things](https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things)。官方 Git 书涵盖 `git restore`、取消暂存、修补提交，以及关于不可逆丢失的明确警告。
 3. `explainshell.com` → [tldr pages](https://github.com/tldr-pages/tldr)。这个维护中的项目为各大操作系统上的常见控制台命令提供简短、经社区审阅的示例。
 
