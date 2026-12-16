@@ -1,0 +1,152 @@
+site_name: awesome-agentic-ai-zh-cn
+site_description: 简体中文 AI Agent 学习地图（非官方简体中文衍生版）——从 LLM 基础到多智能体系统的 10 站学习路线，含动手练习与精选资源。
+# 发布到 GitHub Pages 前，把下面三处 YOUR-USERNAME 换成你的 GitHub 用户名（或你的实际托管地址）
+site_url: https://YOUR-USERNAME.github.io/awesome-agentic-ai-zh-cn/
+repo_url: https://github.com/YOUR-USERNAME/awesome-agentic-ai-zh-cn
+repo_name: YOUR-USERNAME/awesome-agentic-ai-zh-cn
+edit_uri: edit/main/
+
+# Content lives at the REPO ROOT (stages/ tracks/ branches/ resources/
+# + root *.md), not a docs/ subfolder. mkdocs forbids docs_dir being
+# the parent of mkdocs.yml, so `scripts/build-docs-tree.py` stages the
+# whitelisted content into _build/docs/ first (run it before `mkdocs
+# build` — the GitHub Actions workflow does this automatically).
+docs_dir: _build/docs
+site_dir: _build/site
+
+extra_css:
+  - docs/stylesheets/extra.css
+
+extra_javascript:
+  - docs/javascripts/banner-motion.js
+  - docs/javascripts/header-controls.js
+
+exclude_docs: |
+  *.py
+  *.sh
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  language: zh
+  logo: resources/ui/learning-map-mark.webp
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.action.edit
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: 切換深色 / Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: 切換淺色 / Light mode
+
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  # slugify: python-markdown's default strips non-ASCII, so every CJK heading
+  # ("### Loop Engineering（迴圈工程）") rendered as id="loop-engineering" while
+  # GitHub — and scripts/check-anchors.py, which validates against GitHub's
+  # github-slugger rules — produce "loop-engineering迴圈工程". The two disagreed
+  # on 151 distinct fragments: the gate stayed green while those jump-links were
+  # dead on the published site. Emoji-prefixed ASCII headings diverged too, since
+  # GitHub keeps the leading separator that python-markdown strips.
+  # pymdownx's slugify(case="lower") reproduces check-anchors.py's output exactly
+  # on every heading in this repo (4344 real headings), so the SITE and the GATE
+  # now share one rule. GitHub is aligned too except for one documented case:
+  # it preserves U+FE0F where both of these strip it, so a heading carrying a
+  # variation selector has no fragment that works in both. That is guarded
+  # separately — a linked-to heading may not contain one.
+  # All of this is pinned by scripts/test_anchor_slug_parity.py; do not change
+  # this block without running it.
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+# Build-time hooks. mkdocs_hooks.on_page_markdown strips the README's
+# GitHub-only inline language switcher (its ./README.*.md links 404
+# on the rendered site; Material's header selector is the in-site one).
+hooks:
+  - scripts/mkdocs_hooks.py
+
+nav:
+  - 首页: index.md
+  - 学习指南:
+      - 怎么用: docs/HOW_TO_USE.md
+      - 项目说明（来源与修改）: about.md
+      - 路线图: ROADMAP.md
+      - 上游书本版（繁体中文）: https://wenyuchiou.github.io/awesome-agentic-ai-zh/book/
+  - 共用基础:
+      - Stage 0 — 基础准备: stages/00-foundations.md
+      - Stage 1 — LLM 基础:
+          - 概览: stages/01-llm-basics.md
+          - 模型训练与调整选修指南: resources/model-training-guide.md
+      - Stage 2 — Prompt 设计: stages/02-prompt-engineering.md
+  - Track A — CLI 高手:
+      - A1 — 选一个 CLI Agent: tracks/cli/A1-cli-intro.md
+      - A2 — 可重复的 CLI 工作流: tracks/cli/A2-cli-workflow.md
+      - A3 — 把 CLI Agent 接入生产流程: tracks/cli/A3-cli-production.md
+  - Track B — Agent 建构者:
+      - Stage 3 — 工具使用与第一个 Agent Loop: stages/03-tool-use-and-hello-agent.md
+      - Stage 4 — Workflow Graph 与 Agent 框架: stages/04-agent-frameworks.md
+      - Stage 5 — Claude Code 生态系统: stages/05-claude-code-ecosystem.md
+      - Stage 6 — 记忆与 RAG:
+          - 概览: stages/06-memory-rag.md
+          - 进阶 RAG: resources/advanced-rag.md
+          - Agent Memory: resources/agent-memory.md
+      - Stage 7 — Agent 上线工程：可测、可看、可停、可恢复: stages/07-multi-agent-production.md
+      - Agent 安全入门（选读）: resources/agent-security.md
+      - Stage 7.5 — 进阶 Agentic 选择: stages/07.5-advanced-agentic-concepts.md
+      - Stage 8 — Agent 操作界面: stages/08-agent-interfaces.md
+  - 读者分流:
+      - 研究人员: branches/for-researcher.md
+      - 开发者: branches/for-developer.md
+      - 教师: branches/for-teacher.md
+      - 知识工作者: branches/for-knowledge-worker.md
+      - 日常使用者: branches/for-everyday-users.md
+  - 动手实作:
+      - 7 步打造你的第一个 AI Agent: walkthroughs/build-first-agent-in-7-steps.md
+      - 结业专题: CAPSTONE.md
+  - 资源: RESOURCES.md
+  - 贡献:
+      - 贡献指南: CONTRIBUTING.md
+      - 行为准则: CODE_OF_CONDUCT.md
+      - 安全策略: SECURITY.md
+      - 贡献者: CONTRIBUTORS.md
+      - Branch 设计笔记: branches/DESIGN.md
+      - 更新日志: CHANGELOG.md

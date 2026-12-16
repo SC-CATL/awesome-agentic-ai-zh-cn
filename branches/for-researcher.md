@@ -1,0 +1,269 @@
+# 研究人员延伸路线（For Researchers）
+
+
+[← 回到主路线](../README.md)
+
+<!-- freshness: canonical=branches/for-researcher.md; verified_on=2026-08-29; scope=research-tools,citations,privacy,reproducibility,project-status; max_age_days=90 -->
+
+<a id="使用场景研究阶段-ai-怎么帮"></a>
+
+## 📌 这条路帮你做什么
+
+**这句话，能写进文献综述吗？**
+
+明天要交文献综述。AI 找来两篇论文，还写了一句话。
+
+> ⚠️ 待核对的草稿“AI 的回答正确率只有 51.5%。”
+
+两篇论文都找得到，数字也抄对了。可是，作者算的真是“答对几题”吗？
+
+[找文献](#research-question) · [做阅读笔记](#research-notes) · [核对一句话](#research-check)
+
+![从找论文、查书目到做摘要，先对照原文，再把有证据的话写进段落。](../resources/diagrams/research-citation.zh-Hans.png)
+
+找不到论文，先标成“待查”。原文不支持的句子，改写或删掉。
+
+## 🎯 学习目标
+
+1. 用浏览器找到两篇论文，核对标题、作者和年份。
+2. 各做一张笔记，记下方法、结果和原文位置。
+3. 查清楚 51.5% 的意思，写一段有出处的文献综述。
+4. 从两篇研究的差异，提出一句能验证的研究问题。
+
+## 🧩 八个核心词
+
+- **Source（来源）**：用来查证的原始材料，如 paper、数据集或研究记录。
+- **Claim（主张）**：可检查的说法，例如“方法 A 在数据集 B 上更好”。
+- **Citation（引用）**：带你回到来源位置的路标，不保证来源真的支持主张。
+- **Source Verification（来源核对）**：打开原文，检查内容、范围与限制是否和答案一致。
+- **Literature RAG（文献 RAG）**：先从获准使用的文献找片段，再交给模型回答。
+- **Reproducibility（可重复性）**：别人拿到数据、步骤、版本与设置后，可以重新跑出可比较结果。
+- **Private Data（私人资料）**：不能任意公开或上传的内容，如受试者数据、病历、未公开手稿和公司机密。
+- **Human Review（人工审查）**：由人对 claim、citation、代码、表格和最终决定负责；AI 不能替你签名或承担责任。
+
+<a id="research-question"></a>
+
+## 🔎 从兴趣找到研究问题
+
+### 1. 找两篇做法不同的论文
+
+先打开下表两篇免费论文。找找看，谁负责核对引用？
+
+| 论文 | 怎么查引用？ |
+|---|---|
+| [Liu](https://aclanthology.org/2023.findings-emnlp.467/) | §2.3–2.4 由人逐句核对。§4.2 报告四个搜索引擎的结果。 |
+| [Gao](https://aclanthology.org/2023.emnlp-main.398/) | [§3.3](https://aclanthology.org/2023.emnlp-main.398.pdf#page=4) 用模型比对句子和引用段落，判断证据是否足够。 |
+
+### 2. 查书目，确认找对了论文
+
+**书目**就像书的版权页，记着标题、作者和年份。**DOI（数字对象标识符）** 是作品的固定编号。
+
+把 `10.18653/v1/2023.findings-emnlp.467` 粘贴到 [Crossref](https://search.crossref.org/)，对照出版页面。第一作者是 Nelson Liu，年份是 2023。查不到 DOI 时，改用标题和作者再找一次。
+
+<a id="research-notes"></a>
+
+### 3. 做两张能回查的笔记
+
+书目对了，还要看作者怎么做。先读摘要，再到原文找方法和结果。只有摘要时，把还不能确认的细节标为“待查”。
+
+**Skill（技能）** 是助手能重复使用的一套步骤。试试维护者的 [AI Research Skills 与 Zotero Skills](../resources/mcp-skills-catalog.md#13-研究工作流-skills学术--paper--文献)。文献已存进 Zotero，就用 `zotero-skills` 找出来。
+
+先确认授权和工具条款允许分享。未公开的资料只留在获准的环境。把允许分享的段落交给 `paper-summarize` 做单篇笔记，或在一般聊天工具中粘贴这段。
+
+```text
+只读我提供的段落。
+Liu 和 Gao 的论文
+请各做一张笔记。
+作者想知道什么？
+谁来检查？怎么判断？
+结果和限制是什么？
+说明每个数字的意思，
+附上小节或表格编号。
+缺资料就写“待查”。
+```
+
+把笔记并排，或用 `literature-triage-matrix` 做比较表。每个结果都要能回到原文。
+
+<a id="research-check"></a>
+
+### 4. 对原文，找出草稿错在哪里
+
+打开 [Liu 等人的论文 §4.2](https://aclanthology.org/2023.findings-emnlp.467.pdf#page=7)，搜索 `51.5%`。作者在数“答对的题目”，还是“有充分证据的陈述”？
+
+**看的是每一句话有没有根据。** 一份回答中可能有十句话，每句都要分开查。
+
+用 Google Antigravity 的 [Citation Checker](https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/) 时，请把**草稿、书目和原文**一起交给它。只给书目，工具无法判断你用对了数字没有。
+
+<details markdown="1">
+<summary>选读：自己找文献、请助手核对草稿</summary>
+
+想自己找？用 [Undermind](https://www.undermind.ai/) 或能搜索的 AI 助手，试试这段。
+
+```text
+找两篇研究，看看
+AI 的说法有没有
+引用资料支持。
+一篇请人查，
+另一篇用模型查。
+列出标题、作者、年份、
+原文链接和入选理由。
+缺哪一种也请注明。
+```
+
+在 [Science 专区](https://antigravity.google/use-cases/science/) 安装 **Scientific Literature** 插件。拿到标题或 DOI 后，请 **Paper Finder** 找公开全文。
+
+查引用时，附上可以分享的原文与书目，再粘贴这段。
+
+```text
+草稿“AI 的回答正确率
+只有 51.5%。”
+（Liu 等人，2023）
+先核对书目，再读原文。
+哪一节提到这个数字？
+作者在算什么？
+草稿哪几个字需要改？
+读不到就写“待查”。
+```
+
+<small>Google Antigravity 的 Scientific Literature 安装与使用说明核对 · 2026-12-14 UTC</small>
+
+</details>
+
+### 5. 把两篇写成一段
+
+**文献综述示范**
+
+> Liu 等人（2023）请人逐句检查四个生成式搜索引擎的回答。平均有 51.5% 的陈述得到引用资料的完整支持。Gao 等人（2023）则用模型比对句子与引用段落。
+
+这个百分比只描述第一篇研究测试的四个系统。它无法告诉我们今天的 AI 能答对几题。
+
+<a id="想让-ai-帮你整理"></a>
+
+### 接下来，你还想知道什么？
+
+两篇研究的做法不同，刚好能带出一个**研究问题**。下面是可以试的设计，还没有实验结果。
+
+> 拿同样的 10 句话和相同的引用资料，让人和模型分开判断证据是否充分。有几句判断一致？哪些句子有分歧？
+
+先查是否有人做过。需要协助时，用 `gap-to-topic` 整理还没解答的问题，再用 `research-design-helper` 设计比较方式。
+
+想把这些步骤串起来，再看 [Track A 的 A3](../tracks/cli/A3-cli-production.md) 或 [Track B 的 Stage 7](../stages/07-multi-agent-production.md)。
+
+<a id="文献-rag--qa"></a>
+## 🛠 第一个练习：核对一篇 paper 的三个答案
+
+现在换一篇论文，试着自己查证。想先看示范，可以[回到两篇研究](#research-question)。
+
+上传前先确认**许可或版权**与**工具条款**都允许。论文公开可读，不代表可以交给另一个服务。
+
+这次用 [Attention Is All You Need](https://arxiv.org/abs/1706.03762)。把论文加到工具后，贴上这段。
+
+```text
+只根据这篇论文回答。
+每题附上引用和原句。
+没根据就写“未支持”。
+请分清原文和你的推测。
+
+1. 作者想解决什么问题？
+2. 方法有哪些主要部分？
+3. 哪些实验支持结果？
+   作者提到哪些限制？
+```
+
+点开每个引用，对照原文的数字、数据集和适用范围。原文无法支持的说法，标为**未支持**。
+
+<a id="层级建议"></a>
+## 📚 先选一个入口
+<div class="reader-route-table" role="region" tabindex="0" aria-label="研究入口比较">
+<table align="center">
+<thead>
+<tr>
+<th scope="col" align="left">你想做什么</th>
+<th scope="col" align="left" width="340">先用什么</th>
+<th scope="col" align="left">为什么</th>
+<th scope="col" align="left">推荐度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">用浏览器问一篇 paper</td>
+<td align="left"><a href="https://notebooklm.google.com/">Gemini Notebook</a>（原 NotebookLM）</td>
+<td align="left">上传来源后可从 citation 回到原文</td>
+<td align="left">⭐⭐⭐⭐⭐</td>
+</tr>
+<tr>
+<td align="left">整理自己的文献库</td>
+<td align="left"><a href="https://www.zotero.org/">Zotero</a></td>
+<td align="left">先整理 PDF、作者、年份和笔记</td>
+<td align="left">⭐⭐⭐⭐⭐</td>
+</tr>
+<tr>
+<td align="left">用 Python 做可重跑的文献 RAG</td>
+<td align="left"><a href="https://github.com/Future-House/paper-qa">PaperQA2</a></td>
+<td align="left">以科学文件和引用为中心</td>
+<td align="left">⭐⭐⭐⭐⭐</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+Gemini Notebook 是 Google 于 2026-07-16 为 NotebookLM 使用的现行名称；旧名称仅用于辨识。citation 是查证入口，不保证答案正确。
+
+<a id="必修阅读"></a>
+## 📖 必读材料
+按顺序阅读。前两份提醒你不要把 citation 当保证，后四份帮助保存来源、代码、数据和研究成果：
+1. [Gemini Notebook citation 说明](https://support.google.com/gemininotebook/answer/16179559)：点 citation 回到原文并读完整上下文。
+2. [Gemini Notebook 隐私与使用条款](https://support.google.com/gemininotebook/answer/17004255)：上传前了解数据怎样被处理。
+3. [Zotero 快速入门](https://www.zotero.org/support/quick_start_guide)：整理作者、年份、PDF 和笔记。
+4. [PaperQA2 README](https://github.com/Future-House/paper-qa)：了解文献 RAG 如何把回答连回文件。
+5. [DVC 常用流程](https://doc.dvc.org/command-reference)：用 Git 管理数据版本和可重跑 pipeline。
+6. [Zenodo 快速入门](https://help.zenodo.org/docs/get-started/quickstart/)：将可公开的数据、代码或材料保存成可引用版本。
+
+<a id="精选-projects"></a><a id="大纲与写作"></a><a id="文献管理集成"></a>
+## ⭐ 精选研究工具与项目
+<small>工具名称、授权与 repository 状态于 2026-08-29 UTC 依据官方页面与 GitHub API 核查。推荐度是本学习地图的编辑评分，不是 GitHub stars 或排行榜。</small>
+
+<div class="reader-resource-catalog" role="region" tabindex="0" aria-label="资源表（分类、用途与限制）">
+<table align="center"><thead><tr><th scope="col">分类</th><th scope="col">项目／文档</th><th scope="col">评分</th><th scope="col">用途</th><th scope="col">限制</th></tr></thead>
+<tbody><tr><th scope="rowgroup" rowspan="3" align="center" valign="middle" width="80">开始与整理</th><td><div data-field="entry"><strong><a href="https://notebooklm.google.com/">Gemini Notebook（原 NotebookLM）</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">用来源问答并回到 citation</div></td><td><div data-field="status">正式可用；云服务</div><div data-field="limits">引用仍要逐条核对；私人数据先看政策</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://www.zotero.org/">Zotero</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">管理 PDF、metadata、笔记与引用</div></td><td><div data-field="status">正式可用；桌面／Web</div><div data-field="limits">解决来源管理，不替你判断研究质量</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/Future-House/paper-qa">paper-qa</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">用 Python 建立 citation-grounded literature RAG</div></td><td><div data-field="status">活跃；Apache-2.0</div><div data-field="limits">需设置模型与文献来源，质量仍要自行评测</div></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="4" align="center" valign="middle" width="80">探索与写作</th><td><div data-field="entry"><strong><a href="https://github.com/assafelovic/gpt-researcher">gpt-researcher</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">多来源搜索与 research brief</div></td><td><div data-field="status">活跃；Apache-2.0</div><div data-field="limits">适合找候选来源，不是引用正确性的最后裁判</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/stanford-oval/storm">storm</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">整理多种观点，再写大纲与长文</div></td><td><div data-field="status">可用；MIT；更新较慢</div><div data-field="limits">使用前确认依赖与数据来源仍兼容</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/kaixindelele/ChatPaper">ChatPaper</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">中文 paper 摘要、翻译与写作辅助</div></td><td><div data-field="status">可用；CC BY-NC-ND 4.0</div><div data-field="limits">禁止商业使用与改作，不是一般开源程序授权</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/MuiseDestiny/zotero-gpt">zotero-gpt</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">在 Zotero 中与文献互动</div></td><td><div data-field="status">可用；AGPL-3.0</div><div data-field="limits">插件与模型设置要另外维护</div></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="5" align="center" valign="middle" width="80">可重复与证据</th><td><div data-field="entry"><strong><a href="https://github.com/asreview/asreview">asreview</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">用 active learning 辅助系统性回顾筛选文献</div></td><td><div data-field="status">活跃；Apache-2.0</div><div data-field="limits">排序能省时间；纳入／排除理由仍需人工筛选并记录</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/treeverse/dvc">dvc</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">保存数据版本、模型和可重跑 pipeline</div></td><td><div data-field="status">活跃；Apache-2.0</div><div data-field="limits">需要 Git 与数据存储位置；版本不证明结论正确</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/mlflow/mlflow">mlflow</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">记录每次 run 的参数、指标、数据和产物</div></td><td><div data-field="status">活跃；Apache-2.0</div><div data-field="limits">有记录不等于实验有效；不要把密钥或受试者数据写入 tracking</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://zenodo.org/">Zenodo</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐⭐</span></td><td><div data-field="use">保存并发布数据、代码和研究材料，取得 DOI</div></td><td><div data-field="status">正式可用；云服务</div><div data-field="limits">metadata 会公开；私人资料按机构规则去标识或使用核准环境</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/jupyterhub/repo2docker">repo2docker</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">从 repository 设置重建可运行研究环境</div></td><td><div data-field="status">活跃；BSD-3-Clause</div><div data-field="limits">container 能保存环境；仍需另存数据、硬件需求与外部服务</div></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2" align="center" valign="middle" width="80">研究自动化</th><td><div data-field="entry"><strong><a href="https://github.com/flonat/flonat-research">flonat-research</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐</span></td><td><div data-field="use">参考研究 skills、agents、hooks 与 LaTeX 流程</div></td><td><div data-field="status">活跃；MIT</div><div data-field="limits">基础设施示例，不适用于所有领域</div></td></tr><tr><td><div data-field="entry"><strong><a href="https://github.com/SakanaAI/AI-Scientist-v2">AI-Scientist-v2</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐⭐</span></td><td><div data-field="use">研究端到端 multi-agent 实验架构</div></td><td><div data-field="status">研究参考；custom source-code license</div><div data-field="limits">授权要求披露机器生成的科学稿件；作者仍要人工审查并负责</div></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="1" align="center" valign="middle" width="80">历史</th><td><div data-field="entry"><strong><a href="https://github.com/langchain-ai/open_deep_research">open_deep_research</a></strong></div></td><td align="center" valign="middle"><span data-field="rating">⭐⭐⭐</span></td><td><div data-field="use">阅读早期 deep-research agent 架构</div></td><td><div data-field="status">已封存；MIT</div><div data-field="limits">只作历史参考，不是新项目的现行默认</div></td></tr></tbody></table>
+</div>
+
+## ✅ 完成检查与下一站
+- [ ] 我能说明 51.5% 在算什么，并指出原文位置。
+- [ ] 我用一张表比较两篇论文，写出一句能验证的研究问题。
+- [ ] 我逐一核对了三个答案和引用的原文。
+- [ ] 我找到一个“原文支持”或“未支持”的例子。
+- [ ] 我没有上传未获允许的 Private Data。
+- [ ] 我保存了来源、问题、工具名称、日期与自己的判断。
+
+下一站：想做文献 RAG，走 [Stage 6](../stages/06-memory-rag.md)；想学习怎样评测结果、让人确认后再发送，走 [Stage 7](../stages/07-multi-agent-production.md)；想连接外部工具，看 [MCP／Skills catalog](../resources/mcp-skills-catalog.md)。
+
+<details markdown="1"><summary>⏱ 展开：时间、账号、费用与数据安全</summary>
+第一个练习约需 20–40 分钟。私人数据先停下确认 IRB、机构政策、合约、数据拥有者同意与工具条款。[Gemini Notebook 隐私说明](https://support.google.com/gemininotebook/answer/17004255)称，一般内容不会直接用于训练基础模型，除非用户选择提供 feedback；feedback 可能连同内容交由人员查看。这不等于研究资料自动获准上传。付费功能、配额与机构账号规则会变化，开始前查看官方页面，不保存容易过期的固定价格。
+</details>
+<a id="研究流程-marketplace"></a><a id="multi-llm-研究组合本-repo-维护者的研究-setup"></a><a id="multi-agent-for-research"></a><a id="必练流程按使用频率"></a>
+<details markdown="1"><summary>🧪 展开：把单篇练习变成可重跑研究流程</summary>
+### 文献 inbox
+保存 DOI、URL、作者、年份与取得日期；让工具生成摘要但把每个 claim 连回原文；由人工决定“阅读、排除、待确认”并记录理由。
+### 跨 paper synthesis
+先问每篇 paper 各自说什么，再比较同意、冲突和不同条件。不要先要求模型写完整故事，再回头找引用。
+### 代码与实验
+保存数据版本、environment、seed、prompt、模型／工具版本、输出与人工修改。能重新执行不代表结论正确，但没有记录更难找到错误。
+### 投稿前
+逐一核对 claim、citation、表格、图、代码与期刊规范；作者仍须最后判断并按期刊政策披露 AI 使用。
+</details>
+<details markdown="1"><summary>🧯 展开：常见错误、替代方案与排错</summary>
+| 问题 | 先怎么做 |
+|---|---|
+| citation 不支持答案 | 标为未支持，缩小问题，不要硬补相关引用 |
+| 工具读不到扫描 PDF | 先做 OCR，再抽查页码与公式 |
+| 多篇 paper 结论混在一起 | 要求每个 claim 列 paper 名称、页码或段落，再 synthesis |
+| 数据不能上传云端 | 使用机构核准环境；必要时看 [Stage 6](../stages/06-memory-rag.md) 的本机 RAG 路线 |
+| 自动化太复杂 | 回到“一篇 paper、三个问题、逐条核对” |
+
+没有工具能代替 IRB、数据治理、作者责任或领域专家判断。
+</details>

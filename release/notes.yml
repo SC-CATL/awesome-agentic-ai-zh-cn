@@ -1,0 +1,51 @@
+schema_version: 1
+release_version: v2026.12.11
+changes:
+- id: gpt-63-astra-reference
+  category: model-reference
+  zh-TW: Stage 1 加入 GPT-6.3 Astra 與 API 型號 gpt-6.3-astra。Standard 短上下文每百萬 token 的輸入、快取讀取、輸出費用是 US$8、US$0.40、US$40。長上下文、期間不同的快取寫入、Fast 和 Batch 分開說明。Stage 7 更新 Responses Multi-agent 的 Beta 支援名單。
+  zh-Hans: Stage 1 加入 GPT-6.3 Astra 与 API 型号 gpt-6.3-astra。Standard 短上下文每百万 token 的输入、缓存读取、输出费用是 US$8、US$0.40、US$40。长上下文、不同时长的缓存写入、Fast 和 Batch 分开说明。Stage 7 更新 Responses Multi-agent 的 Beta 支持名单。
+  en: Stage 1 adds GPT-6.3 Astra and its API model ID, gpt-6.3-astra. Standard short-context pricing per million tokens is US$8 input, US$0.40 cached input, and US$40 output. The table separates long-context rates, cache-write durations, Fast, and Batch. Stage 7 updates the Responses Multi-agent beta model list.
+  links:
+  - https://developers.openai.com/api/docs/models/gpt-6.3-astra
+  - https://developers.openai.com/api/docs/pricing
+  - https://developers.openai.com/api/docs/guides/responses-multi-agent
+- id: agent-availability-and-models
+  category: model-reference
+  zh-TW: 更新 Meta Muse 在台灣上線、Claude Duet 的開放方案、Grok Bot 1.0，以及 Gemini 企業版 Agent 的分批開放。模型詳表補上 Muse Ember 1.1、MiniMax M4 與 M3.1 Flash、GLM-5.4 API 和 Qwen4-35B-A3B。
+  zh-Hans: 更新 Meta Muse 在台湾上线、Claude Duet 的开放套餐、Grok Bot 1.0，以及 Gemini 企业版 Agent 的分批开放。模型详细表格补上 Muse Ember 1.1、MiniMax M4 和 M3.1 Flash、GLM-5.4 API 与 Qwen4-35B-A3B。
+  en: The guide covers Meta Muse in Taiwan, updated Claude Duet plans, Grok Bot 1.0, and the phased rollout of the Gemini agent for business. The model reference adds Muse Ember 1.1, MiniMax M4 and M3.1 Flash, the GLM-5.4 API, and Qwen4-35B-A3B.
+  links:
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/431
+- id: optional-agent-projects
+  category: resources
+  zh-TW: A2 加入 Elephant–Goldfish，示範用另一個 Agent 檢查設計草稿。日常使用者路線加入 QwenPaw，讓讀者比較雲端與自架 Agent 的資料流向。
+  zh-Hans: A2 加入 Elephant–Goldfish，示范用另一个 Agent 检查设计草稿。日常用户路线加入 QwenPaw，让读者比较云端与自行部署的 Agent 的数据流向。
+  en: A2 adds Elephant–Goldfish as an example of a second Agent reviewing a design draft. The everyday-user path adds QwenPaw so readers can compare where data goes with hosted and self-hosted Agents.
+  links:
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/431
+- id: reading-order-and-practice
+  category: curriculum
+  zh-TW: Stage 1 先用同一個例子講語言模型，再帶到 Agent。入門章節和 A1–A3 說清楚練習順序。Stage 3–8 補清工具互動、記憶、評測、部署與瀏覽器練習的步驟。
+  zh-Hans: Stage 1 先用同一个例子讲语言模型，再带到 Agent。入门章节和 A1–A3 说清楚练习顺序。Stage 3–8 补清工具互动、记忆、评测、部署与浏览器练习的步骤。
+  en: Stage 1 uses one example to teach language models before Agents. The beginner chapters and A1–A3 clarify practice order. Stages 3–8 clarify tool interactions, memory, evaluation, deployment, and browser practice.
+  links:
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/420
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/421
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/422
+- id: current-source-links
+  category: resources
+  zh-TW: 把 BrowseSafe 和 Stage 8 的法院文件換成可直接閱讀的官方來源。環境設定指南更新 Mistral Vibe 的入口。
+  zh-Hans: 把 BrowseSafe 和 Stage 8 的法院文件换成可直接阅读的官方来源。环境配置指南更新 Mistral Vibe 的入口。
+  en: BrowseSafe and the Stage 8 court document now link directly to official sources. The setup guide uses the current Mistral Vibe entry point.
+  links:
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/418
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/423
+- id: tool-scope-and-subagent-checks
+  category: curriculum
+  zh-TW: Heym 練習示範如何限制 MCP 伺服器可用的工具。Stage 5.5 補清 Claude Code 子 Agent 停止時如何識別部分結果。
+  zh-Hans: Heym 练习示范如何限制 MCP 服务器可用的工具。Stage 5.5 补清 Claude Code 子 Agent 停止时如何识别部分结果。
+  en: The Heym walkthrough shows how to limit available MCP tools. Stage 5.5 clarifies how to recognize partial results when a Claude Code subagent stops.
+  links:
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/372
+  - https://github.com/WenyuChiou/awesome-agentic-ai-zh/pull/393
