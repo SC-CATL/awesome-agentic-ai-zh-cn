@@ -77,7 +77,7 @@
 
 - 仓库内仍保留了若干**未适配单语结构的上游脚本与测试**，它们假定存在繁中／英文／简体三套镜像，或依赖繁体中文标题字面量，**未接入本仓库的 CI**，直接运行可能报错或产生无意义的告警，包括但不限于：`check-reader-ux.py`、`check-stage-template.py`、`check-image-locale.py`、`zh-hans-localize.py`（只扫描 `*.zh-Hans.md`，在当前仓库为空操作）、`release_manifest.py`、`build-pdf.sh`、`build-mdbook.sh`（其目录文案仍为繁体中文）、`pr-readiness.py`，以及 `scripts/test_*.py` 中除三支单语守卫测试外的其它上游测试模块。
 - `resources/ui/brands/` 下的品牌图标归各自品牌所有，遵循其随附的第三方许可说明；本仓库仅沿用上游的资源引用方式。
-- `README.md` 与 `mkdocs.yml` 中的 `YOUR-USERNAME` 占位符需在发布到 GitHub 前替换为实际用户名。
+- 本衍生仓库的公开地址为 https://github.com/SC-CATL/awesome-agentic-ai-zh-cn（GitHub Pages：https://sc-catl.github.io/awesome-agentic-ai-zh-cn/）。
 
 ## 上游致谢
 

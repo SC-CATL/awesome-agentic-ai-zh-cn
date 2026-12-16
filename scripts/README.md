@@ -208,6 +208,6 @@ bash scripts/build-mdbook.sh --serve   # 建好后本机开 server (port 3000)
 
 ## 网站与 Release 流程（本仓库实际情况）
 
-1. 推 main → `docs.yml` 只构建简体中文 MkDocs 站点并部署到 GitHub Pages（`site_url` 在 `mkdocs.yml` 顶部，发布前把 `YOUR-USERNAME` 换成你的 GitHub 用户名）。
+1. 推 main → `docs.yml` 只构建简体中文 MkDocs 站点并部署到 GitHub Pages（`site_url` = https://sc-catl.github.io/awesome-agentic-ai-zh-cn/，仓库 https://github.com/SC-CATL/awesome-agentic-ai-zh-cn）。
 2. 内容检查 → `lint.yml`（PR 与 main push）与 `pr-gate.yml`（PR 必需检查）运行单语守卫与文档构建；`anchor-validator.yml` 校验站内锚点；`content-health.yml` 定期扫描外部链接与仓库新鲜度。
 3. Release → 手动触发 `release.yml` 或推送 `v*` 标签：运行单语关卡、单语守卫单测、构建站点并上传产物；确认后再在 GitHub 手动创建 Release。

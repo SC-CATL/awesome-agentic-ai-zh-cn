@@ -10,8 +10,8 @@ permissions: {}
 #     scripts/mkdocs_hooks.py 在构建时生成，因此不再运行上游的 check-rendered-site.py
 #     （它按三语页面校验 hreflang 与语言路由）。
 #
-# 发布到 GitHub Pages 前：在 Settings → Pages → Source 选择 "GitHub Actions"，
-# 并把 mkdocs.yml 顶部的 YOUR-USERNAME 替换为你的 GitHub 用户名。
+# 发布到 GitHub Pages：在 Settings → Pages → Source 选择 "GitHub Actions"；
+# 站点与仓库地址已在 mkdocs.yml 顶部配置（https://github.com/SC-CATL/awesome-agentic-ai-zh-cn）。
 
 on:
   push:

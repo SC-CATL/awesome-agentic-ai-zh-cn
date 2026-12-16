@@ -1,9 +1,9 @@
 site_name: awesome-agentic-ai-zh-cn
 site_description: 简体中文 AI Agent 学习地图（非官方简体中文衍生版）——从 LLM 基础到多智能体系统的 10 站学习路线，含动手练习与精选资源。
-# 发布到 GitHub Pages 前，把下面三处 YOUR-USERNAME 换成你的 GitHub 用户名（或你的实际托管地址）
-site_url: https://YOUR-USERNAME.github.io/awesome-agentic-ai-zh-cn/
-repo_url: https://github.com/YOUR-USERNAME/awesome-agentic-ai-zh-cn
-repo_name: YOUR-USERNAME/awesome-agentic-ai-zh-cn
+# 发布地址（GitHub Pages 与仓库主页）
+site_url: https://sc-catl.github.io/awesome-agentic-ai-zh-cn/
+repo_url: https://github.com/SC-CATL/awesome-agentic-ai-zh-cn
+repo_name: SC-CATL/awesome-agentic-ai-zh-cn
 edit_uri: edit/main/
 
 # Content lives at the REPO ROOT (stages/ tracks/ branches/ resources/

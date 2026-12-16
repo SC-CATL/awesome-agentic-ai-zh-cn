@@ -44,7 +44,7 @@
 <summary>💻 展开：下载到本机</summary>
 
 ```powershell
-git clone https://github.com/<你的 GitHub 用户名>/awesome-agentic-ai-zh-cn.git
+git clone https://github.com/SC-CATL/awesome-agentic-ai-zh-cn.git
 cd awesome-agentic-ai-zh-cn
 ```
 
