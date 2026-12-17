@@ -32,7 +32,7 @@
 
 - `mkdocs.yml`：移除 `mkdocs-static-i18n` 三语插件，仅保留简体中文；`theme.language` 改为 `zh`；导航全部为简体中文；`site_name` / `site_description` / `site_url` 改为本衍生项目的说明与占位地址。
 - `scripts/build-docs-tree.py`：仅将新增的 `NOTICE.md` 加入根级页面白名单。
-- `scripts/mkdocs_hooks.py`：去掉多语言路径前缀与语言元数据分支，统一输出 `lang="zh-Hans"` 与 `zh-Hans` / `x-default` 两种 `hreflang`；保留 README 链接改写、图示增强、语言切换器清理等单语站点所需逻辑。
+- `scripts/mkdocs_hooks.py`：去掉多语言路径前缀与语言元数据分支，统一输出 `lang="zh-Hans"` 与 `zh-Hans` / `x-default` 两种 `hreflang`；保留 README 链接改写、图示增强、语言切换器清理等单语站点所需逻辑。另新增 `on_post_build`：把根目录自动生成的 `sitemap.xml` 复制到每个页面目录，使浏览器扩展/爬虫按页面相对路径请求 `…/页面/sitemap.xml` 时返回 200（消除 `mkdocs serve` 的 404 警告）。
 
 ### 三、单语校验脚本适配（2026-12-16 追加）
 

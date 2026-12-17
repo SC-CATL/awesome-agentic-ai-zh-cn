@@ -24,6 +24,7 @@ from __future__ import annotations
 import html as html_lib
 import posixpath
 import re
+from pathlib import Path
 from urllib.parse import urlsplit
 
 # The switcher is always the very first element of the README; the
@@ -625,6 +626,29 @@ def on_page_content(html: str, *, page, config, files) -> str:
             badge = f'<span class="aaz-glyph aaz-title-glyph aaz-glyph--{icon}" aria-hidden="true"></span>'
             html = _PAGE_TITLE.sub(lambda match: match[0] + badge, html, count=1)
     return enhance_diagram_html(html, locale=locale)
+
+
+def on_post_build(config, **kwargs) -> None:
+    """Serve ``sitemap.xml`` under every page directory as well as the root.
+
+    部分浏览器扩展/爬虫会把 ``sitemap.xml`` 当成相对当前页面路径的资源来请求
+    （例如 ``/stages/00-foundations/sitemap.xml``），在 ``mkdocs serve`` 日志里
+    留下 404 警告。构建结束后把根目录的 ``sitemap.xml`` 复制到每个含
+    ``index.html`` 的页面目录，使这类相对请求也能返回 200。
+    """
+    del kwargs
+    site_dir = Path(config["site_dir"])
+    sitemap = site_dir / "sitemap.xml"
+    if not sitemap.is_file():
+        return
+    data = sitemap.read_bytes()
+    for index in site_dir.rglob("index.html"):
+        page_dir = index.parent
+        if page_dir == site_dir:
+            continue
+        target = page_dir / "sitemap.xml"
+        if not target.exists():
+            target.write_bytes(data)
 
 
 def on_post_page(output: str, *, page, config) -> str:
