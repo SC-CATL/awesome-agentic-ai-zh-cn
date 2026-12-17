@@ -63,6 +63,10 @@
 | `.github/workflows/content-health.yml` | 内容本身未改；其中的 `check-2026-freshness.py` 已随上文适配为只检查正本 `*.md` |
 | `.github/workflows/anchor-validator.yml` | 未改；`check-anchors.py --strict` 在本仓库直接通过 |
 
+### 五、站点页头（2026-12-17 追加）
+
+- `docs/overrides/partials/source.html`：在页头来源链接行中保留上游作者 Wenyu Chiou 的 GitHub 头像链接，并**同行追加**本衍生项目维护者 SC-CATL 的 GitHub 主页头像链接（`https://github.com/SC-CATL`，头像资源为新增的 `resources/ui/sc-catl.png`，取自其 GitHub 公开头像）。
+
 ## 未改动的部分
 
 - `examples/` 下的 Python 源码、测试、依赖清单与数据资源（仅有部分纯英文 Markdown 被翻译，README 等文档整理为简体中文单语）
