@@ -110,6 +110,7 @@ nav:
       - 怎么用: docs/HOW_TO_USE.md
       - 项目说明（来源与修改）: about.md
       - 路线图: ROADMAP.md
+      - 学习进度: PROGRESS.md
       - 上游书本版（繁体中文）: https://wenyuchiou.github.io/awesome-agentic-ai-zh/book/
   - 共用基础:
       - Stage 0 — 基础准备: stages/00-foundations.md
@@ -150,3 +151,24 @@ nav:
       - 贡献者: CONTRIBUTORS.md
       - Branch 设计笔记: branches/DESIGN.md
       - 更新日志: CHANGELOG.md
+      - 来源与许可: NOTICE.md
+
+
+# 以下页面在站内通过正文链接可达，但有意不放进左侧导航（MkDocs 1.6+）。
+not_in_nav: |
+  /examples/**
+  /resources/README.md
+  /resources/agent-paradigms.md
+  /resources/cli-agents-guide.md
+  /resources/cookbook.md
+  /resources/courses.md
+  /resources/glossary.md
+  /resources/mcp-skills-catalog.md
+  /resources/schema-design-cheatsheet.md
+  /resources/setup-guide.md
+  /resources/sponsorship.md
+  /resources/style-guide.md
+  /resources/subagent-advanced.md
+  /resources/subagent-cookbook.md
+  /resources/diagrams/**
+  /stages/DESIGN.md

@@ -19,7 +19,7 @@
 
 这 5 种都不用先读完整份 style guide，范围小、容易检查，适合第一次贡献。
 
-> 🧪 **想跑 walkthrough / build script / CI workflow 第一次？** 看 [`.github/TESTING-STATUS.md`](.github/TESTING-STATUS.md)——这份**诚实揭露**哪些 code maintainer 真的跑过、哪些只 syntax check、哪些完全没测。第一个踩到坑的人开 issue + PR 是 highest-value contribution。
+> 🧪 **想跑 walkthrough / build script / CI workflow 第一次？** 看 [`.github/TESTING-STATUS.md`](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/.github/TESTING-STATUS.md)——这份**诚实揭露**哪些 code maintainer 真的跑过、哪些只 syntax check、哪些完全没测。第一个踩到坑的人开 issue + PR 是 highest-value contribution。
 
 ## 我们接受什么
 
@@ -90,7 +90,7 @@
 - **自然表达**，不要生硬直译。技术词如果直接用英文比较自然，就保留英文（“使用 LangGraph 建 multi-agent 系统”）。
 - 涉及上游原意的改写或更正，建议同时在 PR 说明中注明上游对应页面，方便对照。
 - **完整风格规范请看 [`resources/style-guide.md`](resources/style-guide.md)**——禁用词、entry schema、license 标注惯例、写作风格、推荐星等定义都在里面。PR 之前请先读。
-- 已适配单语仓库的自动检查：`scripts/check-mirror-parity.py`（禁止 `*.en.md` / `*.zh-Hans.md` 镜像文件）、`scripts/check-locale-links.py`（禁止多语言后缀链接与语言切换器）、`scripts/check-hans-chars.py`（检查全部文档的繁体字残留），以及 `check-anchors.py`、`check-duplicate-repos.py`、`check-workflow-security.py`、`check-image-delivery.py`。它们已接入 `.github/workflows/lint.yml` 与 `pr-gate.yml`，说明见 [`scripts/README.md`](scripts/README.md) 与 [`NOTICE.md`](NOTICE.md)。
+- 已适配单语仓库的自动检查：`scripts/check-mirror-parity.py`（禁止 `*.en.md` / `*.zh-Hans.md` 镜像文件）、`scripts/check-locale-links.py`（禁止多语言后缀链接与语言切换器）、`scripts/check-hans-chars.py`（检查全部文档的繁体字残留），以及 `check-anchors.py`、`check-duplicate-repos.py`、`check-workflow-security.py`、`check-image-delivery.py`。它们已接入 `.github/workflows/lint.yml` 与 `pr-gate.yml`，说明见 [`scripts/README.md`](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/scripts/README.md) 与 [`NOTICE.md`](NOTICE.md)。
 - 其余上游校验脚本与测试（`check-reader-ux.py`、`check-stage-template.py`、`check-image-locale.py`、`release_manifest.py` 等）仍按三语／繁体模板编写，未接入本仓库 CI，详见 [NOTICE.md](NOTICE.md) 的「已知局限」。
 
 ## 流程

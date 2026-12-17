@@ -110,4 +110,4 @@ python test_anthropic.py  # 验 Path B (Anthropic) retry wrapper 逻辑
 - **加 circuit breaker**：连续 N 次 retry 失败、暂时 stop call
 - **改用 [tenacity](https://github.com/jd/tenacity)** library：production 不要自己写 retry、用成熟 lib
 - **错误分类更细**：依 status code（429 / 503 / 502 / 500）给不同 backoff strategy
-- **Stage 3 tool-level 错误**：看 [`../../stage-3/05-error-handling/`](../../stage-3/05-error-handling/)、结构化 tool error 让 LLM 在 ReAct loop 里决策
+- **Stage 3 tool-level 错误**：看 [`../../stage-3/05-error-handling/`](../../stage-3/05-error-handling/README.md)、结构化 tool error 让 LLM 在 ReAct loop 里决策

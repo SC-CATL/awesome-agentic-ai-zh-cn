@@ -470,7 +470,7 @@ print("\n✅ 练习 3 通过（Anthropic）— 已计算本次成本；跨模型
 <details markdown="1">
 <summary>🔬 练习 4 详细路径（选做）</summary>
 
-- **Path A（Ollama，主要练习）：** 使用 [`examples/stage-1/04-cross-provider/`](../examples/stage-1/04-cross-provider/) 的 Ollama 调用，先建立本地基线。
+- **Path A（Ollama，主要练习）：** 使用 [`examples/stage-1/04-cross-provider/`](../examples/stage-1/04-cross-provider/README.md) 的 Ollama 调用，先建立本地基线。
 - **Path B（Anthropic，可选）：** 在同一数据集加入 Anthropic SDK；如果也加入 OpenAI／Google，分别记录型号、参数、token 和失败情况。
 - 比较回答风格、长度、格式遵守度和事实遗漏；把结果视为你的任务小评测，不是官方规格或普遍排名。
 
@@ -485,7 +485,7 @@ print("\n✅ 练习 3 通过（Anthropic）— 已计算本次成本；跨模型
 <details markdown="1">
 <summary>🧰 练习 5 详细路径（选做）</summary>
 
-- **Path A（Ollama，主要练习）：** 先在 [`examples/stage-1/05-error-handling/`](../examples/stage-1/05-error-handling/) 运行 mock-based test，再用本地端点观察可恢复的网络错误。
+- **Path A（Ollama，主要练习）：** 先在 [`examples/stage-1/05-error-handling/`](../examples/stage-1/05-error-handling/README.md) 运行 mock-based test，再用本地端点观察可恢复的网络错误。
 - **Path B（Anthropic，可选）：** 用 Anthropic SDK 的异常类型接上同一 retry wrapper；API key 错误和 context 过长不应无限重试。
 - 至少覆盖错误 API key、提示过长和网络中断；exponential backoff 要有上限和明确的最大尝试次数。
 

@@ -92,5 +92,5 @@ $env:MODEL = "qwen2.5:7b"; python starter.py
 ## 延伸
 
 - **加更多 tool**：在 `TOOLS_SPEC` + `TOOL_IMPL` 补一个 entry 即可
-- **改成多轮 ReAct**：把单轮 call 包进 while loop，看 [`../03-react-from-scratch/`](../03-react-from-scratch/)
-- **schema 细节**：看 [`../06-schema-design/`](../06-schema-design/) 比较 bad / good schema 对选择正确率的影响
+- **改成多轮 ReAct**：把单轮 call 包进 while loop，看 [`../03-react-from-scratch/`](../03-react-from-scratch/README.md)
+- **schema 细节**：看 [`../06-schema-design/`](../06-schema-design/README.md) 比较 bad / good schema 对选择正确率的影响

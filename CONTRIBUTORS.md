@@ -100,7 +100,7 @@
 ## 怎么上这份名单
 
 1. **Bug report / 连结修正 / 内容更新**：开 issue 或直接 PR
-2. **新增 project entry**：照 [`resources/style-guide.md`](resources/style-guide.md) 的 schema 加，[PR template](.github/PULL_REQUEST_TEMPLATE.md) 会引导 checklist
+2. **新增 project entry**：照 [`resources/style-guide.md`](resources/style-guide.md) 的 schema 加，[PR template](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/.github/PULL_REQUEST_TEMPLATE.md) 会引导 checklist
 3. **担任 stage / branch maintainer**：开 issue 自荐，讲清楚你愿意 commit 多久（建议至少一季）
 4. **改善 walkthroughs / scripts / 文件**：直接 PR
 

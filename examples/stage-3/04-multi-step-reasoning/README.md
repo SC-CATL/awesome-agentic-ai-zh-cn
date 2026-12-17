@@ -100,5 +100,5 @@ $env:MODEL = "mistral-nemo:12b"; python starter.py
 ## 延伸
 
 - **加更多 tool**：在 `TOOLS_SPEC` + `TOOL_IMPL` 补一个 entry 即可
-- **加 retry / error handling**：看 [`../05-error-handling/`](../05-error-handling/) 怎么处理 tool 失败
-- **schema 设计**：看 [`../06-schema-design/`](../06-schema-design/) 比较 bad / good schema
+- **加 retry / error handling**：看 [`../05-error-handling/`](../05-error-handling/README.md) 怎么处理 tool 失败
+- **schema 设计**：看 [`../06-schema-design/`](../06-schema-design/README.md) 比较 bad / good schema

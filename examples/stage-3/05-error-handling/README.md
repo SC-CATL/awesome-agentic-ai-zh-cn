@@ -100,4 +100,4 @@ $env:MODEL = "qwen2.5:7b"; python starter.py
 - **加 retry quota**：在 loop 加 `error_count`、超过 N 次就放弃
 - **加 circuit breaker**：连续失败、暂时 stop call（避免 wave-after-wave 打死下游）
 - **错误类型分类**：transient（429 / connection）vs permanent（401 / 400）、不同处理
-- **Production 级**：看 [`../../stage-1/05-error-handling/`](../../stage-1/05-error-handling/) 的 API-level retry wrapper（exponential backoff + jitter）
+- **Production 级**：看 [`../../stage-1/05-error-handling/`](../../stage-1/05-error-handling/README.md) 的 API-level retry wrapper（exponential backoff + jitter）

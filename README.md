@@ -8,7 +8,7 @@
 
 **先选一条路，再一步一步走。重要概念、动手练习与精选资源都帮你排好顺序。**
 
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/LICENSE)
 [![衍生自上游项目](https://img.shields.io/badge/衍生自-WenyuChiou%2Fawesome--agentic--ai--zh-blue?style=flat)](https://github.com/WenyuChiou/awesome-agentic-ai-zh)
 
 </div>
@@ -236,5 +236,5 @@ cd awesome-agentic-ai-zh-cn
 
 - **上游原项目**：[WenyuChiou/awesome-agentic-ai-zh](https://github.com/WenyuChiou/awesome-agentic-ai-zh)（作者 [@WenyuChiou](https://github.com/WenyuChiou) 及贡献者），采用 MIT 许可证。
 - **本衍生项目**：基于上游 `main` 分支提交 `d343974`（2026-12-14）制作，仅做文档语言整理，源码与资源保持原样；来源、修改摘要与注意事项见 [NOTICE.md](NOTICE.md)。
-- **许可证**：MIT。原始版权声明 `Copyright (c) 2026 Wenyu Chiou` 已完整保留于 [LICENSE](LICENSE)。
+- **许可证**：MIT。原始版权声明 `Copyright (c) 2026 Wenyu Chiou` 已完整保留于 [LICENSE](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/LICENSE)。
 - 本项目为社区衍生版，**非上游官方发布**；如要支持原作者，请前往上游仓库（链接见上）点 ⭐ Star 或查看其赞助说明。

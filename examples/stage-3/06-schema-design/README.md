@@ -84,4 +84,4 @@ python test_anthropic.py  # 验 Path B (Anthropic) starter_*_anthropic
 
 - **故意改坏 good schema**：把一个 enum 拿掉、看 qwen 是否就开始挑错
 - **加第三个工具**：写一个跟 `convert_temperature` 用途相近但边界模糊的 tool、看 LLM 怎么挑
-- **接 [`../05-error-handling/`](../05-error-handling/) 的 structured error pattern**：结合 schema 设计 + 错误处理、production 级
+- **接 [`../05-error-handling/`](../05-error-handling/README.md) 的 structured error pattern**：结合 schema 设计 + 错误处理、production 级

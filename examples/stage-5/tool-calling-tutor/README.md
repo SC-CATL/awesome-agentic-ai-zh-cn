@@ -16,7 +16,7 @@
 ## 双重用途
 
 - **想找出练习哪里出错**：安装后输入 `/tool-calling-tutor`，贴上你看到的结果。
-- **想写自己的助教**：打开 [SKILL.md](./translations/SKILL.md)，看它怎么说明何时使用、何时跳过。`references/` 放补充资料，`evals/evals.json` 放检查案例。
+- **想写自己的助教**：打开 [SKILL.md](https://github.com/SC-CATL/awesome-agentic-ai-zh-cn/blob/main/examples/stage-5/tool-calling-tutor/translations/SKILL.md)，看它怎么说明何时使用、何时跳过。`references/` 放补充资料，`evals/evals.json` 放检查案例。
 
 ## 怎么安装
 
